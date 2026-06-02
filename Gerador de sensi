@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Sensi Generator</title>
+    <style>
+        :root { --red: #e50914; --purple: #8e2de2; --neon: #00f2fe; }
+        body { background: #000; color: #fff; font-family: sans-serif; margin: 0; padding-bottom: 90px; }
+        .container { padding: 20px; max-width: 400px; margin: auto; }
+        .card { background: #121212; border: 1px solid #333; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        select, button { width: 100%; padding: 15px; margin: 8px 0; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; }
+        .btn-sensi { background: var(--red); }
+        .btn-dpi { background: var(--purple); }
+        .btn-nick { background: var(--neon); color: #000; }
+        #res-area { display: none; text-align: left; }
+        .res-line { padding: 8px 0; border-bottom: 1px solid #222; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-ui">
+    <div class="card">
+        <h3>Pro Sensi Generator</h3>
+        <select id="marca" onchange="updateModelos()"><option>Selecione a Marca</option></select>
+        <select id="modelo"><option>Selecione o Modelo</option></select>
+    </div>
+    <div class="card">
+        <button class="btn-sensi" onclick="gerarSensi()">GERAR SENSIBILIDADE</button>
+        <button class="btn-dpi" onclick="gerarDpi()">GERAR DPI</button>
+        <button class="btn-nick" onclick="gerarNick()">GERAR NICK</button>
+    </div>
+</div>
+
+<div class="container" id="res-area">
+    <div class="card" id="res-content"></div>
+    <button onclick="voltar()" style="background:#333; color:white">VOLTAR</button>
+</div>
+
+<script>
+    const data = {
+        "SAMSUNG": ["Galaxy A03", "Galaxy A04", "Galaxy A05", "Galaxy A06", "Galaxy A10", "Galaxy A11", "Galaxy A12", "Galaxy A13", "Galaxy A14", "Galaxy A15", "Galaxy A16", "Galaxy A20", "Galaxy A21", "Galaxy A22", "Galaxy A23", "Galaxy A24", "Galaxy A25", "Galaxy A30", "Galaxy A31", "Galaxy A32", "Galaxy A33", "Galaxy A34", "Galaxy A35", "Galaxy A50", "Galaxy A51", "Galaxy A52", "Galaxy A53", "Galaxy A54", "Galaxy A55", "Galaxy M12", "Galaxy M13", "Galaxy M14", "Galaxy M15", "Galaxy M23", "Galaxy M33", "Galaxy M34", "Galaxy M35", "Galaxy S20", "Galaxy S20 FE", "Galaxy S21", "Galaxy S21 FE", "Galaxy S22", "Galaxy S23", "Galaxy S23 FE", "Galaxy S24", "Galaxy S24 FE", "Galaxy Note 20", "Galaxy Z Flip 4", "Galaxy Z Flip 5", "Galaxy Z Fold 5"],
+        "MOTOROLA": ["Moto E6", "Moto E7", "Moto E13", "Moto E14", "Moto E20", "Moto E22", "Moto E32", "Moto E40", "Moto G8", "Moto G9 Play", "Moto G10", "Moto G20", "Moto G22", "Moto G23", "Moto G24", "Moto G30", "Moto G31", "Moto G32", "Moto G34", "Moto G41", "Moto G42", "Moto G52", "Moto G53", "Moto G54", "Moto G55", "Moto G60", "Moto G62", "Moto G71", "Moto G72", "Moto G73", "Moto G84", "Moto G85", "Moto One Fusion", "Moto One Action", "Moto Edge 20", "Moto Edge 30", "Moto Edge 40", "Moto Edge 50", "Moto Edge 50 Neo", "Moto Edge 50 Fusion", "Moto Edge 50 Pro", "Moto Razr 40", "Moto Razr 50", "Moto G Stylus", "Moto G Play", "Moto G Power", "Moto G100", "Moto G200", "Moto X40", "Moto E4", "Moto E5", "Moto E5 Plus", "Moto E6 Play", "Moto E6 Plus", "Moto E7 Power", "Moto E22i", "Moto E32s", "Moto G4", "Moto G4 Plus", "Moto G5", "Moto G5 Plus", "Moto G5S", "Moto G5S Plus", "Moto G6", "Moto G6 Play", "Moto G6 Plus", "Moto G7", "Moto G7 Play", "Moto G7 Power", "Moto G7 Plus", "Moto G8 Play", "Moto G8 Power", "Moto G8 Plus", "Moto G9", "Moto G9 Plus", "Moto G9 Power", "Moto G10 Power", "Moto G13", "Moto G14", "Moto G15", "Moto G40 Fusion", "Moto G51", "Moto G54 Power", "Moto G74", "Moto G82", "Moto G83", "Moto X4", "Moto X Style", "Moto X Play", "Moto Z", "Moto Z Play", "Moto Z2 Play", "Moto Z3 Play", "Moto Z4", "Moto Edge+", "Moto Edge 2022", "Moto Edge 2023", "Moto Razr 2022", "Moto Razr+"],
+        "XIAOMI": ["Xiaomi 11 Lite", "Xiaomi 11T", "Xiaomi 11T Pro", "Xiaomi 12", "Xiaomi 12 Lite", "Xiaomi 12T", "Xiaomi 12T Pro", "Xiaomi 13", "Xiaomi 13 Lite", "Xiaomi 13T", "Xiaomi 13T Pro", "Xiaomi 14", "Xiaomi 14 Ultra", "Mi 10", "Mi 10T", "Mi 10T Pro", "Mi 11", "Mi 11 Lite", "Mi 11 Ultra", "Mi Mix Fold", "Mi Mix Fold 2", "Mi Mix Fold 3", "Xiaomi Civi", "Xiaomi Civi 2", "Xiaomi Civi 3", "Xiaomi Pad 5", "Xiaomi Pad 6", "Xiaomi Pad 6 Pro", "Xiaomi 10S", "Xiaomi 10C", "Xiaomi 11i", "Xiaomi 11i HyperCharge", "Xiaomi 12S", "Xiaomi 12S Ultra", "Xiaomi 13 Ultra", "Xiaomi 14 Pro", "Xiaomi 15", "Xiaomi 15 Pro", "Xiaomi 15 Ultra", "Xiaomi Mix Flip", "Xiaomi Mix Fold 4", "Xiaomi Black Shark 4", "Xiaomi Black Shark 5", "Xiaomi Black Shark 5 Pro", "Xiaomi Black Shark 6", "Xiaomi Black Shark 7", "Xiaomi Redmi K50", "Xiaomi Redmi K60", "Xiaomi Redmi K70", "Xiaomi Redmi K80"],
+        "IPHONE": ["iPhone 6", "iPhone 6 Plus", "iPhone 6s", "iPhone 6s Plus", "iPhone 7", "iPhone 7 Plus", "iPhone 8", "iPhone 8 Plus", "iPhone X", "iPhone XR", "iPhone XS", "iPhone XS Max", "iPhone 11", "iPhone 11 Pro", "iPhone 11 Pro Max", "iPhone SE 2020", "iPhone 12 Mini", "iPhone 12", "iPhone 12 Pro", "iPhone 12 Pro Max", "iPhone 13 Mini", "iPhone 13", "iPhone 13 Pro", "iPhone 13 Pro Max", "iPhone SE 2022", "iPhone 14", "iPhone 14 Plus", "iPhone 14 Pro", "iPhone 14 Pro Max", "iPhone 15", "iPhone 15 Plus", "iPhone 15 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 16 Plus", "iPhone 16 Pro", "iPhone 16 Pro Max"],
+        "LG": ["LG K4", "LG K8", "LG K10", "LG K11", "LG K12", "LG K13", "LG K22", "LG K40", "LG K41S", "LG K42", "LG K50", "LG K51S", "LG K52", "LG K61", "LG Q6", "LG Q7", "LG Q8", "LG Q9", "LG Q60", "LG Q61", "LG G6", "LG G7 ThinQ", "LG G8 ThinQ", "LG G8X ThinQ", "LG V30", "LG V35", "LG V40 ThinQ", "LG V50 ThinQ", "LG V60 ThinQ", "LG Velvet", "LG Wing", "LG Stylo 5", "LG Stylo 6", "LG Stylo 7", "LG X Power", "LG X Cam", "LG X Screen", "LG Nexus 5", "LG Nexus 5X", "LG Optimus G"],
+        "NOKIA": ["Nokia C1", "Nokia C2", "Nokia C3", "Nokia C10", "Nokia C20", "Nokia C21", "Nokia C31", "Nokia G10", "Nokia G11", "Nokia G20", "Nokia G21", "Nokia G22", "Nokia G42", "Nokia G60", "Nokia X10", "Nokia X20", "Nokia X30", "Nokia X50", "Nokia 2.3", "Nokia 3.4", "Nokia 5.4", "Nokia 6.1", "Nokia 7.2", "Nokia 8.3", "Nokia 9 PureView"]
+    };
+
+    const nicks = ["✦HASHIRA✦", "亗HASHIRA亗", "༒HASHIRA༒", "𖣘HASHIRA𖣘", "⚡HASHIRA⚡", "『HASHIRA』", "么HASHIRA么", "★HASHIRA★"];
+    const classes = ["Iniciante", "Equilibrada", "Rush", "Full Capa", "Competitiva"];
+    
+    const marcaSel = document.getElementById('marca');
+    Object.keys(data).forEach(m => marcaSel.innerHTML += `<option>${m}</option>`);
+
+    function updateModelos() {
+        document.getElementById('modelo').innerHTML = data[marcaSel.value]?.map(mod => `<option>${mod}</option>`).join('') || '<option>Modelo</option>';
+    }
+
+    function mostrarRes(title, content) {
+        document.getElementById('main-ui').style.display = 'none';
+        document.getElementById('res-area').style.display = 'block';
+        document.getElementById('res-content').innerHTML = `<h2>${title}</h2>` + content;
+    }
+
+    function gerarSensi() {
+        if(marcaSel.value === "Selecione a Marca") return alert("Escolha o celular!");
+        const r = () => Math.floor(Math.random() * 201);
+        const html = `
+            <div class="res-line">📱 <b>Celular:</b> ${marcaSel.value} ${document.getElementById('modelo').value}</div>
+            <div class="res-line">🎯 <b>Geral:</b> ${r()}</div>
+            <div class="res-line">🔴 <b>Ponto Vermelho:</b> ${r()}</div>
+            <div class="res-line">🔭 <b>Mira 2x:</b> ${r()}</div>
+            <div class="res-line">🎯 <b>Mira 4x:</b> ${r()}</div>
+            <div class="res-line">🎯 <b>Mira AWM:</b> ${r()}</div>
+            <div class="res-line">👀 <b>Olhadinha:</b> ${r()}</div>
+            <div class="res-line">⚡ <b>DPI:</b> ${Math.floor(Math.random() * (960 - 400) + 400)}</div>
+            <div class="res-line">🏆 <b>Classe:</b> ${classes[Math.floor(Math.random()*classes.length)]}</div>
+            <div class="res-line">👑 <b>Nick:</b> <span style="color:var(--neon)">${nicks[Math.floor(Math.random()*nicks.length)]}</span></div>
+        `;
+        mostrarRes("SENSIBILIDADE", html);
+    }
+
+    function gerarDpi() {
+        mostrarRes("DPI RECOMENDADA", `<div class="res-line">⚡ DPI: <b>${Math.floor(Math.random() * (960 - 400) + 400)}</b></div>`);
+    }
+
+    function gerarNick() {
+        mostrarRes("NICK PERSONALIZADO", `<h2 style="color:var(--neon)">${nicks[Math.floor(Math.random() * nicks.length)]}</h2>`);
+    }
+
+    function voltar() {
+        document.getElementById('main-ui').style.display = 'block';
+        document.getElementById('res-area').style.display = 'none';
+    }
+</script>
+</body>
+</html>
